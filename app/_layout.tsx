@@ -1,5 +1,8 @@
 // app/_layout.tsx
+import "../global.css"; // ← primera línea
+
 import { Stack } from 'expo-router';
+
 
 export default function Layout() {
   return (
