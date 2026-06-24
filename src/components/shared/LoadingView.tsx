@@ -1,4 +1,5 @@
 // src/components/shared/LoadingView.tsx
+import React from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 interface Props {

@@ -1,4 +1,5 @@
-import { Image, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import type { Integrante } from '../types/player.types';
 
 interface Props {
@@ -6,33 +7,123 @@ interface Props {
   onPress?: (player: Integrante) => void;
 }
 
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#23273A',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#23273A',
+  },
+  avatar: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#374157',
+  },
+  initials: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#1E40AF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  initialsText: {
+    color: '#FFFFFF',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  content: {
+    flex: 1,
+    marginLeft: 16,
+  },
+  name: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  date: {
+    color: '#9CA3AF',
+    fontSize: 12,
+    marginTop: 2,
+  },
+  badges: {
+    flexDirection: 'row',
+    marginTop: 4,
+  },
+  badge: {
+    paddingHorizontal: 12,
+    paddingVertical: 2,
+    borderRadius: 12,
+    marginRight: 8,
+  },
+  badgeActive: {
+    backgroundColor: '#059669',
+  },
+  badgeInactive: {
+    backgroundColor: '#4B5563',
+  },
+  badgeText: {
+    fontSize: 12,
+    color: '#FFFFFF',
+    fontWeight: '600',
+  },
+});
+
 export default function PlayerCard({ player, onPress }: Props) {
-  const initials = player.NombreCompleto.split(' ').map(n => n[0]).join('').toUpperCase();
-  const fecha = new Date(player.FechaNacimiento).toLocaleDateString();
+  const initials = player.NombreCompleto
+    .split(' ')
+    .map(n => n[0])
+    .join('')
+    .toUpperCase();
+
+  const fecha = new Date(
+    player.FechaNacimiento
+  ).toLocaleDateString();
 
   return (
     <TouchableOpacity
-      className="flex-row items-center bg-[#23273A] rounded-xl p-4 mb-3 border border-[#23273A] shadow-sm active:opacity-80"
+      style={styles.container}
       onPress={() => onPress?.(player)}
       activeOpacity={0.85}
     >
       {player.Fotografia ? (
-        <Image source={{ uri: player.Fotografia }} className="w-12 h-12 rounded-full bg-gray-700" />
+        <Image
+          source={{ uri: player.Fotografia }}
+          style={styles.avatar}
+        />
       ) : (
-        <View className="w-12 h-12 rounded-full bg-blue-700 items-center justify-center">
-          <Text className="text-white text-lg font-bold">{initials}</Text>
+        <View style={styles.initials}>
+          <Text style={styles.initialsText}>
+            {initials}
+          </Text>
         </View>
       )}
 
-      <View className="flex-1 ml-4">
-        <Text className="text-white text-base font-semibold" numberOfLines={1}>
+      <View style={styles.content}>
+        <Text
+          style={styles.name}
+          numberOfLines={1}
+        >
           {player.NombreCompleto}
         </Text>
-        <Text className="text-gray-400 text-xs mt-0.5">Nacimiento: {fecha}</Text>
-        <View className="flex-row mt-1">
+
+        <Text style={styles.date}>
+          Nacimiento: {fecha}
+        </Text>
+
+        <View style={styles.badges}>
           <Badge
-            text={player.Activo ? 'Activo' : 'Inactivo'}
-            color={player.Activo ? 'bg-emerald-600' : 'bg-gray-600'}
+            text={
+              player.Activo
+                ? 'Activo'
+                : 'Inactivo'
+            }
+            active={player.Activo}
           />
         </View>
       </View>
@@ -40,10 +131,25 @@ export default function PlayerCard({ player, onPress }: Props) {
   );
 }
 
-function Badge({ text, color }: { text: string; color: string }) {
+function Badge({
+  text,
+  active,
+}: {
+  text: string;
+  active: boolean;
+}) {
   return (
-    <View className={`px-3 py-0.5 rounded-full ${color} mr-2`}>
-      <Text className="text-xs text-white font-semibold">{text}</Text>
+    <View
+      style={[
+        styles.badge,
+        active
+          ? styles.badgeActive
+          : styles.badgeInactive,
+      ]}
+    >
+      <Text style={styles.badgeText}>
+        {text}
+      </Text>
     </View>
   );
 }

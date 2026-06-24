@@ -1,5 +1,7 @@
 // src/types/player.types.ts
 
+import type { ReactNode } from "react";
+
 // ─── Forma exacta del JSON que devuelve la API ──────────────────────────────
 // Usamos una API pública de ejemplo: https://www.balldontlie.io
 // Respuesta real: { data: Player[], meta: Meta }
@@ -55,15 +57,12 @@ export interface PlayersState {
 }
 
 export interface Integrante {
-  ID: string;
-  SecretPass: string;
-  NombreCompleto: string;
-  Fotografia: string;
-  FechaNacimiento: string; // ISO date string
-  AuditoriaID: number;
-  Activo: boolean;
-  roles: string[] | null;
-  CreatedAt: string; // ISO date string
-  UpdatedAt: string; // ISO date string
-  DeletedAt: string | null;
+  id_integrante_liga: string;
+  secret_pass: string;
+  nombre_completo: string;
+  fotografia: string;
+  fecha_nacimiento: string;
+  auditoria_id: number;
+  activo: boolean;
+  roles: string[];
 }

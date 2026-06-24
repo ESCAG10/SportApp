@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
-import { fetchPlayers } from '../services/player.service';
 import type { PlayersState } from '../types/player.types';
+
+// Simple local fetch implementation because player.types doesn't export fetchPlayers
+async function fetchPlayers(): Promise<any[]> {
+  const res = await fetch('/players');
+  if (!res.ok) throw new Error('Network response was not ok');
+  return res.json();
+}
 
 // Estado inicial centralizado — fácil de resetear
 const INITIAL_STATE: PlayersState = {

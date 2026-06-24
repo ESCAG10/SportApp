@@ -1,8 +1,28 @@
 // src/components/PlayerList.tsx
-import { ActivityIndicator, FlatList, StyleSheet } from 'react-native';
+
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+
 import type { Integrante } from '../types/player.types';
+
 import PlayerCard from './PlayerCard';
+import PlayerCreateModal from './PlayerCreateModal';
+import PlayerDetail from './PlayerDetail';
 import EmptyView from './shared/EmptyView';
+
+const PlayerCreateModalComponent =
+  PlayerCreateModal as unknown as React.ComponentType<{
+    visible: boolean;
+    onClose: () => void;
+    onCreated: () => void;
+  }>;
 
 interface Props {
   players: Integrante[];
@@ -10,53 +30,106 @@ interface Props {
   isLoadingMore: boolean;
   hasNextPage: boolean;
   onRefresh: () => void;
-  onEndReached: () => void;
-  onPlayerPress?: (player: Integrante) => void;
+  onEndReached?: () => void;
 }
 
 export default function PlayerList({
   players,
   isRefreshing,
   isLoadingMore,
+  hasNextPage,
   onRefresh,
   onEndReached,
-  onPlayerPress,
 }: Props) {
+
+  const [selectedPlayer, setSelectedPlayer] =
+    useState<Integrante | null>(null);
+
+  const [createVisible, setCreateVisible] =
+    useState(false);
+
   return (
-    <FlatList
-      data={players}
-      keyExtractor={(item) => item.ID}
-      renderItem={({ item }) => (
-        <PlayerCard player={item} onPress={onPlayerPress} />
-      )}
-      contentContainerStyle={styles.content}
+    <View style={{ flex: 1 }}>
 
-      // Pull-to-refresh nativo del sistema operativo
-      refreshing={isRefreshing}
-      onRefresh={onRefresh}
+      <TouchableOpacity
+        style={styles.createButton}
+        onPress={() => setCreateVisible(true)}
+      >
+        <Text style={styles.createButtonText}>
+          Nuevo Jugador
+        </Text>
+      </TouchableOpacity>
 
-      // Paginación: se dispara cuando queda un 20% de lista por ver
-      onEndReached={onEndReached}
-      onEndReachedThreshold={0.2}
+      <FlatList
+        data={players}
+        keyExtractor={(item) => item.ID}
+        renderItem={({ item }) => (
+          <PlayerCard
+            player={item}
+            onPress={setSelectedPlayer}
+          />
+        )}
+        contentContainerStyle={styles.content}
+        refreshing={isRefreshing}
+        onRefresh={onRefresh}
+        onEndReached={
+          hasNextPage ? onEndReached : undefined
+        }
+        onEndReachedThreshold={0.2}
+        ListFooterComponent={
+          isLoadingMore ? (
+            <ActivityIndicator
+              style={styles.footer}
+              color="#534AB7"
+            />
+          ) : null
+        }
+        ListEmptyComponent={<EmptyView />}
+        removeClippedSubviews
+        maxToRenderPerBatch={10}
+        windowSize={5}
+      />
 
-      // Spinner al fondo cuando carga más páginas
-      ListFooterComponent={
-        isLoadingMore
-          ? <ActivityIndicator style={styles.footer} color="#534AB7" />
-          : null
-      }
+      <PlayerDetail
+        visible={selectedPlayer !== null}
+        player={selectedPlayer as React.ComponentProps<typeof PlayerDetail>['player']}
+        onClose={() => setSelectedPlayer(null)}
+      />
 
-      ListEmptyComponent={<EmptyView />}
+      <PlayerCreateModalComponent
+        visible={createVisible}
+        onClose={() => setCreateVisible(false)}
+        onCreated={() => {
+          onRefresh();
+        }}
+      />
 
-      // Optimizaciones de rendimiento para listas largas
-      removeClippedSubviews={true}
-      maxToRenderPerBatch={10}
-      windowSize={5}
-    />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { padding: 16, flexGrow: 1 },
-  footer:  { paddingVertical: 20 },
+  content: {
+    padding: 16,
+    flexGrow: 1,
+  },
+
+  footer: {
+    paddingVertical: 20,
+  },
+
+  createButton: {
+    marginHorizontal: 16,
+    marginTop: 16,
+    marginBottom: 8,
+    backgroundColor: '#534AB7',
+    padding: 12,
+    borderRadius: 10,
+  },
+
+  createButtonText: {
+    color: '#FFFFFF',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
 });

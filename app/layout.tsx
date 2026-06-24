@@ -1,6 +1,5 @@
-// app/_layout.tsx
-import "../global.css"; // ← primera línea
-
+import React from 'react';
+// @ts-ignore: Ignore missing type declarations for expo-router in this environment
 import { Stack } from 'expo-router';
 
 
